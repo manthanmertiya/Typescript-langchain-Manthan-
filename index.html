@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LangChain TypeScript AI Assistant Assignment</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon">🦜</div>
+        <div class="logo-text">
+          <h1>LangChain TS</h1>
+          <span>Assignment Hub</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="switchTab('overview')">
+          <span class="icon">📁</span> Overview
+        </button>
+        <button class="nav-item" onclick="switchTab('architecture')">
+          <span class="icon">🏗️</span> LLM Architecture
+        </button>
+        <button class="nav-item" onclick="switchTab('flow-simulator')">
+          <span class="icon">🔄</span> Flow Simulator
+        </button>
+        <button class="nav-item" onclick="switchTab('langsmith')">
+          <span class="icon">🔍</span> LangSmith Trace
+        </button>
+        <button class="nav-item" onclick="switchTab('assignment')">
+          <span class="icon">📝</span> Assignment
+        </button>
+      </nav>
+
+      <div class="progress-card">
+        <h3>Your Progress</h3>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+        </div>
+        <span class="progress-text" id="progressText">0% Completed</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Overview Page -->
+      <section id="overview" class="tab-panel active">
+        <div class="hero-section">
+          <h2>LangChain TypeScript AI Assistant</h2>
+          <p>Master the fundamentals of building, orchestrating, and tracing intelligent agents in TypeScript using LangChain and LangSmith.</p>
+          <div class="quick-stats">
+            <div class="stat-badge"><span class="bullet emerald"></span> Level: Intermediate</div>
+            <div class="stat-badge"><span class="bullet teal"></span> LangChain v0.3</div>
+            <div class="stat-badge"><span class="bullet amber"></span> LangSmith Tracing</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card card-span-2">
+            <h3>Why LangChain?</h3>
+            <p>Large Language Models (LLMs) are incredibly powerful, but building production-ready applications with them is complex. Developers face multiple hurdles: managing chat history, injecting dynamic context, handling tool executions, and switching between different LLM providers without rewrites.</p>
+            <p><strong>LangChain</strong> is an orchestration framework that solves these issues by providing unified, type-safe abstractions for:</p>
+            <ul class="feature-list">
+              <li><strong>Models</strong>: Standardized interfaces for Chat Models, LLMs, and Embeddings.</li>
+              <li><strong>Prompts</strong>: Chat Prompt Templates that safely manage system messages and variable injection.</li>
+              <li><strong>Memory</strong>: Abstracted state management for persisting conversation histories.</li>
+              <li><strong>Chains (LCEL)</strong>: LangChain Expression Language allows piping components together like Unix pipelines: <code>prompt.pipe(model).pipe(parser)</code>.</li>
+              <li><strong>Agents</strong>: Decision-making loops where the model determines which tools to call dynamically based on user input.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Learning Objectives</h3>
+            <ul class="numbered-list">
+              <li><span class="num">1</span> Instantiate and configure ChatOpenAI models with structured parameters.</li>
+              <li><span class="num">2</span> Implement prompt flow using <code>ChatPromptTemplate</code>.</li>
+              <li><span class="num">3</span> Manage system memory and pass context variables.</li>
+              <li><span class="num">4</span> Build an OpenAI tool-calling Agent with custom TypeScript tools.</li>
+              <li><span class="num">5</span> Use LangSmith to trace execution flow and debug agent failures.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture Page -->
+      <section id="architecture" class="tab-panel">
+        <div class="section-header">
+          <h2>TypeScript AI App Structure</h2>
+          <p>Learn how a standard LangChain application is structured in TypeScript using type-safe components.</p>
+        </div>
+
+        <div class="nav-menu">
+          <button class="nav-tab active" onclick="switchSubTab('arch-chain')">1. Runnable Chain</button>
+          <button class="nav-tab" onclick="switchSubTab('arch-memory')">2. Context & Memory</button>
+          <button class="nav-tab" onclick="switchSubTab('arch-agent')">3. Tool-Calling Agent</button>
+        </div>
+
+        <!-- Chain Code Subtab -->
+        <div id="arch-chain" class="subtab-panel active">
+          <div class="card">
+            <h3>RunnableSequence & LCEL</h3>
+            <p>LangChain Expression Language (LCEL) uses a declarative pipeline style to connect components. In TypeScript, this is built using <code>RunnableSequence</code>, which ensures compile-time type safety from inputs to outputs.</p>
+            
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">typescript</span>
+                <button class="copy-btn" onclick="copyCode('chainCode')">Copy</button>
+              </div>
+              <pre id="chainCode" class="code-block"><code>import { ChatOpenAI } from "@langchain/openai";
+import { ChatPromptTemplate } from "@langchain/core/prompts";
+import { StringOutputParser } from "@langchain/core/output_parsers";
+
+// 1. Setup Model
+const model = new ChatOpenAI({
+  modelName: "gpt-4o-mini",
+  temperature: 0,
+});
+
+// 2. Setup Prompt Template
+const prompt = ChatPromptTemplate.fromMessages([
+  ["system", "You are a helpful customer support agent for a SaaS product."],
+  ["human", "Inquiry: {userInput}"]
+]);
+
+// 3. Compose Chain (LCEL)
+const chain = prompt.pipe(model).pipe(new StringOutputParser());
+
+// 4. Execute with dynamic variables
+const response = await chain.invoke({ userInput: "How do I reset my password?" });
+console.log(response);</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Memory Code Subtab -->
+        <div id="arch-memory" class="subtab-panel">
+          <div class="card">
+            <h3>State Management & History</h3>
+            <p>LLMs are inherently stateless. To maintain context across chat turns, developers must load history from a database, format it into prompt templates, and save the updated history after the model responds.</p>
+            
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">typescript</span>
+                <button class="copy-btn" onclick="copyCode('memoryCode')">Copy</button>
+              </div>
+              <pre id="memoryCode" class="code-block"><code>import { ChatPromptTemplate, MessagesPlaceholder } from "@langchain/core/prompts";
+import { ChatMessageHistory } from "langchain/stores/message/in_memory";
+import { RunnableWithMessageHistory } from "@langchain/core/runnables";
+
+const prompt = ChatPromptTemplate.fromMessages([
+  ["system", "You are an assistant who remembers context."],
+  new MessagesPlaceholder("chat_history"),
+  ["human", "{input}"]
+]);
+
+const chain = prompt.pipe(model);
+
+// Manage history store
+const messageHistoryStore: Record<string, ChatMessageHistory> = {};
+
+const chainWithHistory = new RunnableWithMessageHistory({
+  runnable: chain,
+  getMessageHistory: async (sessionId) => {
+    if (!messageHistoryStore[sessionId]) {
+      messageHistoryStore[sessionId] = new ChatMessageHistory();
+    }
+    return messageHistoryStore[sessionId];
+  },
+  inputMessagesKey: "input",
+  historyMessagesKey: "chat_history",
+});
+
+// Invoking passes the sessionId as config
+const res = await chainWithHistory.invoke(
+  { input: "My username is DevMax." },
+  { configurable: { sessionId: "session_1" } }
+);</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent Code Subtab -->
+        <div id="arch-agent" class="subtab-panel">
+          <div class="card">
+            <h3>OpenAI Tools Agent</h3>
+            <p>An Agent uses a reasoning engine (the LLM) to inspect user input, evaluate available tools, execute selected tools, and observe outcomes before returning a final response.</p>
+            
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">typescript</span>
+                <button class="copy-btn" onclick="copyCode('agentCode')">Copy</button>
+              </div>
+              <pre id="agentCode" class="code-block"><code>import { tool } from "@langchain/core/tools";
+import { z } from "zod";
+import { createOpenAIToolsAgent, AgentExecutor } from "langchain/agents";
+
+// Define a safe tool using Zod schema validation
+const fetchOrderDetails = tool(
+  async ({ orderId }) => {
+    return `Order ${orderId} status: Shipped. Estimated delivery: 2 days.`;
+  },
+  {
+    name: "fetchOrderDetails",
+    description: "Queries database for status details of a customer order ID.",
+    schema: z.object({
+      orderId: z.string().describe("The order reference alphanumeric code"),
+    }),
+  }
+);
+
+const tools = [fetchOrderDetails];
+
+// Create agent configuration
+const prompt = ChatPromptTemplate.fromMessages([
+  ["system", "You are a support agent. Use tools when needed."],
+  new MessagesPlaceholder("chat_history"),
+  ["human", "{input}"],
+  new MessagesPlaceholder("agent_scratchpad"),
+]);
+
+const agent = await createOpenAIToolsAgent({ llm: model, tools, prompt });
+const executor = new AgentExecutor({ agent, tools });
+
+// Execute Agent
+const result = await executor.invoke({
+  input: "Where is my order #XYZ-9021?",
+  chat_history: []
+});</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Flow Simulator Page -->
+      <section id="flow-simulator" class="tab-panel">
+        <div class="section-header">
+          <h2>Interactive LangChain Simulator</h2>
+          <p>Observe how data flows between different LangChain nodes in real time. Select a scenario or write a custom query to run the visual execution pipeline.</p>
+        </div>
+
+        <div class="content-grid">
+          <!-- Input Controls -->
+          <div class="card">
+            <h3>Simulator Inputs</h3>
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label class="form-label">Scenario Presets</label>
+              <select class="form-input" id="simulatorPreset" onchange="applyPreset()">
+                <option value="order_query">Order Status Query (Uses database tool)</option>
+                <option value="password_reset">Password Reset Request (No tools needed)</option>
+                <option value="math_problem">Complex Formula Request (Uses calculator tool)</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label class="form-label">User Message</label>
+              <textarea class="custom-textarea" id="simulatorInput" placeholder="Type a message..."></textarea>
+            </div>
+
+            <button class="playground-btn" onclick="startWorkflowSimulation()">
+              <span>🚀</span> Run Simulation
+            </button>
+          </div>
+
+          <!-- Workflow Visualizer -->
+          <div class="card card-span-2">
+            <h3>Pipeline Visualization</h3>
+            <div class="workflow-canvas">
+              <div class="node" id="node-input">
+                <div class="node-tag input">Input</div>
+                <h4>User Query</h4>
+                <p id="tag-input">No Input</p>
+              </div>
+
+              <div class="node-connector">➜</div>
+
+              <div class="node" id="node-memory">
+                <div class="node-tag memory">State</div>
+                <h4>Memory Loader</h4>
+                <p id="tag-memory">Idle</p>
+              </div>
+
+              <div class="node-connector">➜</div>
+
+              <div class="node" id="node-prompt">
+                <div class="node-tag prompt">Prompt</div>
+                <h4>Prompt Builder</h4>
+                <p id="tag-prompt">Idle</p>
+              </div>
+
+              <div class="node-connector">➜</div>
+
+              <div class="node" id="node-model">
+                <div class="node-tag model">Model</div>
+                <h4>Chat LLM</h4>
+                <p id="tag-model">Idle</p>
+              </div>
+
+              <div class="node-connector">➜</div>
+
+              <div class="node" id="node-router">
+                <div class="node-tag router">Router</div>
+                <h4>Action Router</h4>
+                <p id="tag-router">Idle</p>
+              </div>
+            </div>
+
+            <div class="terminal-box" style="margin-top: 1.5rem;">
+              <div class="terminal-header">
+                <span>Console Logs</span>
+                <span class="status-indicator" id="simStatus">IDLE</span>
+              </div>
+              <pre class="terminal-body" id="simulationLogs">Simulation idle. Click "Run Simulation" to start...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LangSmith Trace Page -->
+      <section id="langsmith" class="tab-panel">
+        <div class="section-header">
+          <h2>LangSmith Trace Explorer</h2>
+          <p>LangSmith is a developer platform that traces and debugs LLM steps. Interact with this replica of a LangSmith execution tree to understand call hierarchies.</p>
+        </div>
+
+        <div class="langsmith-layout">
+          <!-- Tree Sidebar -->
+          <div class="ls-sidebar">
+            <div class="ls-sidebar-header">
+              <span>Runs Tree</span>
+              <button class="copy-btn" style="padding: 0.15rem 0.4rem; font-size: 0.65rem;" onclick="toggleTraceStatus()">Toggle Fail/Success</button>
+            </div>
+            
+            <div class="ls-tree">
+              <!-- Root Run -->
+              <div class="ls-tree-item root active" id="run-root" onclick="selectTraceRun('root')">
+                <span class="status-dot success" id="dot-root"></span>
+                <span class="run-name">AgentExecutor</span>
+                <span class="run-latency">1.82s</span>
+              </div>
+
+              <!-- Children -->
+              <div class="ls-tree-child-container">
+                <div class="ls-tree-item" id="run-prompt" onclick="selectTraceRun('prompt')">
+                  <span class="status-dot success"></span>
+                  <span class="run-name">ChatPromptTemplate</span>
+                  <span class="run-latency">8ms</span>
+                </div>
+
+                <div class="ls-tree-item" id="run-model" onclick="selectTraceRun('model')">
+                  <span class="status-dot success" id="dot-model"></span>
+                  <span class="run-name">ChatOpenAI</span>
+                  <span class="run-latency">920ms</span>
+                </div>
+
+                <div class="ls-tree-item" id="run-tool" onclick="selectTraceRun('tool')">
+                  <span class="status-dot success" id="dot-tool"></span>
+                  <span class="run-name">Tool: fetchOrderDetails</span>
+                  <span class="run-latency">320ms</span>
+                </div>
+
+                <div class="ls-tree-item" id="run-model-final" onclick="selectTraceRun('model-final')">
+                  <span class="status-dot success"></span>
+                  <span class="run-name">ChatOpenAI (Final response)</span>
+                  <span class="run-latency">580ms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trace Info Panel -->
+          <div class="ls-details">
+            <div class="ls-details-header">
+              <h3 id="detailsRunName">AgentExecutor</h3>
+              <div class="quick-stats">
+                <div class="stat-badge" id="detailsLatency">Latency: 1.82s</div>
+                <div class="stat-badge" id="detailsTokens">Tokens: 648 total</div>
+              </div>
+            </div>
+
+            <div class="ls-tabs">
+              <div class="ls-tab active" onclick="switchLsTab('inputs')">Inputs</div>
+              <div class="ls-tab" onclick="switchLsTab('outputs')">Outputs</div>
+              <div class="ls-tab" onclick="switchLsTab('metadata')">Metadata & Errors</div>
+            </div>
+
+            <div class="ls-tab-content">
+              <div class="ls-code-block active" id="ls-inputs-content">
+                <pre><code id="json-inputs">{
+  "input": "Where is my order #XYZ-9021?",
+  "chat_history": []
+}</code></pre>
+              </div>
+
+              <div class="ls-code-block" id="ls-outputs-content">
+                <pre><code id="json-outputs">{
+  "output": "According to the database, order #XYZ-9021 has been Shipped and is estimated to be delivered in 2 days."
+}</code></pre>
+              </div>
+
+              <div class="ls-code-block" id="ls-metadata-content">
+                <pre><code id="json-metadata">{
+  "metadata": {
+    "project_name": "TS-LangChain-AI-Assistant",
+    "model_name": "gpt-4o-mini",
+    "temperature": 0
+  },
+  "error": null
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Assignment Page -->
+      <section id="assignment" class="tab-panel">
+        <div class="section-header">
+          <h2>Assignment Requirements</h2>
+          <p>Follow the instructions below to complete your hands-on AI Assistant project.</p>
+        </div>
+
+        <div class="content-grid">
+          <div class="card card-span-2">
+            <h3>Step-by-Step Task Instructions</h3>
+            <div class="step-list">
+              <div class="step-card">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <h4 class="step-title">Clone & Setup Workspace</h4>
+                  <p class="step-text">Clone the assignment repository, run install commands, and set up your local environment file.</p>
+                  <pre class="inline-code"><code>git clone https://github.com/varun2507027108-oss/TypeScript-LangChain-AI-Assistant.git
+cd typescript-langchain-assignment/langchain-demo
+npm install</code></pre>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <h4 class="step-title">Configure Environment Variables</h4>
+                  <p class="step-text">Rename <code>.env.example</code> to <code>.env</code> and fill in your keys. Make sure LangSmith tracing is activated.</p>
+                  <pre class="inline-code"><code>LANGCHAIN_TRACING_V2=true
+LANGCHAIN_API_KEY=your-langsmith-key
+OPENAI_API_KEY=your-openai-key</code></pre>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <h4 class="step-title">Modify & Build Agent Tools</h4>
+                  <p class="step-text">Open <code>src/3_agent.ts</code>. Implement a second tool, such as <code>resetPassword</code>, which accepts user input, validates it, and triggers a mock reset action. Integrate this tool into the agent executor list.</p>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <h4 class="step-title">Run and Inspect in LangSmith</h4>
+                  <p class="step-text">Run the agent script locally. Open your LangSmith project and inspect the execution tree, verifying that prompt structures, tool inputs/outputs, and latency details are tracked correctly.</p>
+                  <pre class="inline-code"><code>npm run start:agent</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Grading Rubric</h3>
+            <table class="rubric-table">
+              <thead>
+                <tr>
+                  <th>Criteria</th>
+                  <th>Weight</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Model & Prompt setup</td>
+                  <td>20%</td>
+                </tr>
+                <tr>
+                  <td>Memory implementation</td>
+                  <td>20%</td>
+                </tr>
+                <tr>
+                  <td>Agent and Tool calling loop</td>
+                  <td>30%</td>
+                </tr>
+                <tr>
+                  <td>LangSmith setup & documentation</td>
+                  <td>30%</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="info-alert" style="margin-top: 1.5rem;">
+              <div class="info-alert-title">💡 Submission Requirement</div>
+              <p class="info-alert-text">Submit your GitHub repository URL along with your LangSmith trace link below. Verify your endpoints run error-free before sending.</p>
+            </div>
+          </div>
+
+          <!-- Submission Form -->
+          <div class="card card-span-3">
+            <h3>Submit Assignment</h3>
+            <div id="successBanner" class="success-banner" style="display: none; margin-bottom: 1.5rem;">
+              <div class="success-banner-title">🎉 Assignment Submitted Successfully!</div>
+              <div class="success-banner-text" id="successBannerText">Your submission details have been logged and verified.</div>
+            </div>
+
+            <form id="submissionForm" onsubmit="handleFormSubmit(event)" class="submission-form">
+              <div class="form-group">
+                <label class="form-label" for="subName">Full Name</label>
+                <input class="form-input" type="text" id="subName" placeholder="John Doe" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="subEmail">Email Address</label>
+                <input class="form-input" type="email" id="subEmail" placeholder="john@example.com" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="subRepo">GitHub Repository URL</label>
+                <input class="form-input" type="url" id="subRepo" value="https://github.com/varun2507027108-oss/TypeScript-LangChain-AI-Assistant" required readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="subTrace">LangSmith Trace URL</label>
+                <input class="form-input" type="url" id="subTrace" placeholder="https://smith.langchain.com/public/..." required>
+              </div>
+
+              <div class="form-full-width" style="margin-top: 0.5rem;">
+                <button class="playground-btn" type="submit" style="width: 100%;">Submit Project</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

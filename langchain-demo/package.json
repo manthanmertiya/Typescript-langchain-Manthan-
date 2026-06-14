@@ -1,0 +1,23 @@
+{
+  "name": "langchain-ts-demo",
+  "version": "1.0.0",
+  "description": "LangChain TypeScript Fundamentals and Agent Tracing Demo",
+  "main": "dist/index.js",
+  "scripts": {
+    "start:chain": "tsx src/1_simple_chain.ts",
+    "start:memory": "tsx src/2_chat_memory.ts",
+    "start:agent": "tsx src/3_agent.ts",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@langchain/core": "^0.3.0",
+    "@langchain/openai": "^0.3.0",
+    "dotenv": "^16.4.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.24",
+    "tsx": "^4.7.1",
+    "typescript": "^5.3.3"
+  }
+}
